@@ -1,0 +1,503 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Press+Start+2P&display=swap');
+
+:root {
+    --bg-color: #050508;
+    --neon-cyan: #00ffcc;
+    --neon-pink: #ff007f;
+    --neon-yellow: #ffff00;
+    --neon-purple: #9400d3;
+    --dark-panel: rgba(15, 15, 25, 0.75);
+    --glass-border: rgba(0, 255, 204, 0.2);
+    --font-ui: 'Orbitron', sans-serif;
+    --font-game: 'Press Start 2P', monospace;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: #ffffff;
+    font-family: var(--font-ui);
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-image: 
+        radial-gradient(circle at 20% 30%, rgba(0, 255, 204, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(255, 0, 127, 0.05) 0%, transparent 40%);
+}
+
+/* CRT Screen Scanline Overlay */
+.crt-effect {
+    position: relative;
+    width: 960px;
+    height: 600px;
+    overflow: hidden;
+    border: 3px solid var(--neon-cyan);
+    border-radius: 12px;
+    box-shadow: 0 0 30px rgba(0, 255, 204, 0.3), inset 0 0 20px rgba(0, 255, 204, 0.2);
+}
+
+.crt-effect::before {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    z-index: 100;
+    background-size: 100% 4px, 6px 100%;
+    pointer-events: none;
+}
+
+/* Flicker Animation */
+@keyframes crt-flicker {
+    0% { opacity: 0.98; }
+    50% { opacity: 1; }
+    100% { opacity: 0.99; }
+}
+
+.crt-effect {
+    animation: crt-flicker 0.15s infinite;
+}
+
+/* Main UI Containers */
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(5, 5, 8, 0.9);
+    z-index: 10;
+    transition: opacity 0.3s ease;
+}
+
+.screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Glassmorphism Panels */
+.glass-panel {
+    background: var(--dark-panel);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 30px 40px;
+    text-align: center;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+    max-width: 500px;
+    width: 90%;
+}
+
+/* Glowing typography */
+h1 {
+    font-family: var(--font-game);
+    font-size: 28px;
+    margin-bottom: 24px;
+    color: #ffffff;
+    text-shadow: 
+        0 0 5px #fff,
+        0 0 10px var(--neon-cyan),
+        0 0 20px var(--neon-cyan);
+    letter-spacing: -1px;
+    line-height: 1.4;
+}
+
+h2 {
+    font-size: 20px;
+    margin-bottom: 15px;
+    color: var(--neon-pink);
+    text-shadow: 0 0 8px rgba(255, 0, 127, 0.6);
+}
+
+p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #b0c0d0;
+    margin-bottom: 20px;
+}
+
+/* Cyber Button Styles */
+.btn {
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: transparent;
+    border: 1px solid var(--neon-cyan);
+    padding: 12px 30px;
+    margin: 10px;
+    cursor: pointer;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 10px rgba(0, 255, 204, 0.1);
+}
+
+.btn:hover {
+    background: var(--neon-cyan);
+    color: #050508;
+    box-shadow: 0 0 20px rgba(0, 255, 204, 0.6);
+    transform: translateY(-2px);
+}
+
+.btn-pink {
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 10px rgba(255, 0, 127, 0.1);
+}
+
+.btn-pink:hover {
+    background: var(--neon-pink);
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(255, 0, 127, 0.6);
+}
+
+.btn-yellow {
+    border-color: var(--neon-yellow);
+    box-shadow: 0 0 10px rgba(255, 255, 0, 0.1);
+}
+
+.btn-yellow:hover {
+    background: var(--neon-yellow);
+    color: #050508;
+    box-shadow: 0 0 20px rgba(255, 255, 0, 0.6);
+}
+
+/* Settings Menu Layout */
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 15px 0;
+    width: 100%;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #333344;
+    transition: .4s;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: var(--neon-cyan);
+}
+
+input:checked + .slider:before {
+    transform: translateX(26px);
+}
+
+/* Game Board and Canvas */
+#game-canvas {
+    background-color: #08080f;
+    display: block;
+    position: absolute;
+    top: 72px; /* Leaves space for top HUD */
+    left: 0;
+    z-index: 1;
+}
+
+/* HUD System (Top Bar) */
+.hud-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 72px;
+    background: rgba(10, 10, 18, 0.95);
+    border-bottom: 2px solid var(--neon-cyan);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    z-index: 5;
+    font-family: var(--font-ui);
+}
+
+.hud-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.hud-label {
+    font-size: 10px;
+    color: var(--neon-cyan);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.hud-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.hud-value.glow-pink {
+    color: var(--neon-pink);
+}
+
+/* Health Bar HUD */
+.health-container {
+    width: 120px;
+    height: 14px;
+    background: #222233;
+    border: 1px solid rgba(0, 255, 204, 0.5);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+}
+
+.health-bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan));
+    transition: width 0.2s ease;
+}
+
+/* Dialogue System Overlay */
+.dialogue-overlay {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    height: 140px;
+    background: rgba(10, 10, 18, 0.95);
+    border: 2px solid var(--neon-purple);
+    border-radius: 12px;
+    padding: 16px 24px;
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 0 20px rgba(148, 0, 213, 0.4);
+}
+
+.dialogue-overlay.hidden {
+    display: none !important;
+}
+
+.dialogue-header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(148, 0, 213, 0.3);
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+}
+
+.dialogue-name {
+    font-weight: 900;
+    color: var(--neon-purple);
+    font-size: 14px;
+    letter-spacing: 1.5px;
+}
+
+.dialogue-close {
+    color: #888888;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.dialogue-body {
+    flex-grow: 1;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #d8e0e8;
+    overflow-y: auto;
+}
+
+.dialogue-input-container {
+    display: flex;
+    margin-top: 8px;
+}
+
+.dialogue-input {
+    flex-grow: 1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(148, 0, 213, 0.4);
+    border-radius: 4px;
+    color: #ffffff;
+    padding: 6px 12px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    outline: none;
+}
+
+.dialogue-input:focus {
+    border-color: var(--neon-cyan);
+}
+
+.dialogue-send {
+    background: var(--neon-purple);
+    color: #ffffff;
+    border: none;
+    padding: 0 16px;
+    margin-left: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+/* Scout Hint Toast Notification */
+.scout-hint-toast {
+    position: absolute;
+    top: 86px;
+    right: 20px;
+    width: 280px;
+    background: rgba(15, 15, 10, 0.95);
+    border: 2px solid var(--neon-yellow);
+    border-radius: 8px;
+    padding: 12px 16px;
+    z-index: 6;
+    box-shadow: 0 0 15px rgba(255, 255, 0, 0.3);
+    transition: all 0.3s ease;
+    transform: translateX(350px);
+}
+
+.scout-hint-toast.show {
+    transform: translateX(0);
+}
+
+.scout-hint-title {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--neon-yellow);
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.scout-hint-text {
+    font-size: 12px;
+    line-height: 1.4;
+    color: #e8e8c8;
+}
+
+/* Pause Button and Hint Button on Screen */
+.quick-btn-container {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+}
+
+.quick-btn {
+    background: rgba(10, 10, 18, 0.8);
+    border: 1px solid var(--neon-cyan);
+    color: var(--neon-cyan);
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 10px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
+    transition: all 0.2s ease;
+}
+
+.quick-btn:hover {
+    background: var(--neon-cyan);
+    color: #050508;
+    box-shadow: 0 0 15px var(--neon-cyan);
+}
+
+.quick-btn-yellow {
+    border-color: var(--neon-yellow);
+    color: var(--neon-yellow);
+}
+
+.quick-btn-yellow:hover {
+    background: var(--neon-yellow);
+    color: #050508;
+    box-shadow: 0 0 15px var(--neon-yellow);
+}
+
+/* Key indicators, fragment count grid */
+.inventory-icons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.inventory-icon {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #555555;
+    display: inline-block;
+}
+
+.inventory-icon.active-key {
+    background: var(--neon-yellow);
+    box-shadow: 0 0 8px var(--neon-yellow);
+}
+
+.inventory-icon.active-fragment {
+    background: var(--neon-pink);
+    box-shadow: 0 0 8px var(--neon-pink);
+}
+
+/* Custom scrollbars for dialogue */
+.dialogue-body::-webkit-scrollbar {
+    width: 6px;
+}
+.dialogue-body::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+}
+.dialogue-body::-webkit-scrollbar-thumb {
+    background: var(--neon-purple);
+    border-radius: 3px;
+}

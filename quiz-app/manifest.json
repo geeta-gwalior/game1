@@ -1,0 +1,25 @@
+{
+  "name": "Web Dev Quiz Master",
+  "short_name": "QuizMaster",
+  "description": "An interactive, cyberpunk-themed offline quiz app for HTML and JavaScript developer training.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0a0915",
+  "theme_color": "#0a0915",
+  "orientation": "portrait",
+  "categories": ["education", "developer", "utilities"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0915">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Cyberpunk-themed HTML and JavaScript quiz app for developers. Train offline.">
+  
+  <title>Web Dev Quiz Master</title>
+  
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Favicon / SVG Icon -->
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="brand">
+      <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <path d="M 256,110 L 370,176 L 370,314 L 256,380 L 142,314 L 142,176 Z" fill="#0d0920" stroke="#00f3ff" stroke-width="6" />
+        <path d="M 200,210 L 160,245 L 200,280" fill="none" stroke="#00f3ff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M 312,210 L 352,245 L 312,280" fill="none" stroke="#00f3ff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="270" y1="190" x2="242" y2="300" stroke="#ff007f" stroke-width="8" stroke-linecap="round" />
+      </svg>
+      <span class="brand-text">QuizMaster</span>
+    </div>
+    <div id="connection-status" class="offline-badge">Online</div>
+  </header>
+
+  <!-- Screens Container -->
+  <main class="app-container">
+
+    <!-- 1. WELCOME SCREEN -->
+    <section id="welcome-screen" class="screen active">
+      <div class="glass-panel glow-primary">
+        <h1>Dev Quiz Challenge</h1>
+        <p class="subtitle">Test your JS & HTML knowledge</p>
+        
+        <div class="config-group">
+          <label>Select Category</label>
+          <div class="selector-grid" id="category-selector">
+            <button class="sel-btn selected" data-value="mixed">Mixed</button>
+            <button class="sel-btn" data-value="javascript">JavaScript</button>
+            <button class="sel-btn" data-value="html">HTML</button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <label>Difficulty Level</label>
+          <div class="selector-grid" id="difficulty-selector">
+            <button class="sel-btn selected" data-value="all">All</button>
+            <button class="sel-btn" data-value="easy">Easy</button>
+            <button class="sel-btn" data-value="medium">Medium</button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <label>Quiz Length</label>
+          <div class="selector-grid" id="length-selector">
+            <button class="sel-btn selected" data-value="10">10 Qs</button>
+            <button class="sel-btn" data-value="20">20 Qs</button>
+            <button class="sel-btn" data-value="30">30 Qs</button>
+          </div>
+        </div>
+
+        <button id="start-btn" class="action-btn">
+          <span>Start Challenge</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+
+        <div class="high-score-container">
+          <div class="high-score-title">Your High Score</div>
+          <div id="high-score-display" class="high-score-val">0 pts</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. QUIZ SCREEN -->
+    <section id="quiz-screen" class="screen">
+      <div class="glass-panel glow-secondary quiz-card" id="quiz-card-container">
+        
+        <!-- HUD Bar -->
+        <div class="quiz-header-bar">
+          <div class="hud-item">
+            <span class="hud-label">Q:</span>
+            <span id="question-index-hud" class="hud-val">1/10</span>
+          </div>
+          <div id="timer-hud-container" class="hud-item timer-hud">
+            <span class="hud-label">⏱</span>
+            <span id="timer-hud" class="hud-val">20s</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Score:</span>
+            <span id="score-hud" class="hud-val">0</span>
+          </div>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="progress-container">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+
+        <!-- Question Content -->
+        <div class="quiz-card-content">
+          <p id="question-text" class="question-text">Loading question...</p>
+          <pre id="question-code-block" class="code-block" style="display: none;"><code></code></pre>
+          
+          <!-- Answer Options -->
+          <div id="options-container" class="options-list">
+            <!-- JavaScript dynamically inserts buttons here -->
+          </div>
+        </div>
+
+        <!-- Footer Control Bar -->
+        <div class="quiz-footer-controls">
+          <button id="quit-btn" class="secondary-action-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+            </svg>
+            <span>Quit</span>
+          </button>
+          
+          <button id="skip-btn" class="secondary-action-btn">
+            <span>Skip Question</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 4 15 12 5 20 5 4"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. RESULTS SCREEN -->
+    <section id="results-screen" class="screen">
+      <div class="glass-panel glow-primary">
+        <h1>Challenge Completed</h1>
+        <p class="subtitle" id="results-verdict">Great effort!</p>
+
+        <!-- Score Ring -->
+        <div class="results-score-circle">
+          <span id="results-percentage" class="score-num">0%</span>
+          <span class="score-label" id="results-score-pts">0 / 0 pts</span>
+        </div>
+
+        <!-- Detailed Stats Row -->
+        <div class="results-stats-row">
+          <div class="stat-box">
+            <div id="stat-correct" class="stat-val" style="color: var(--correct);">0</div>
+            <div class="stat-label">Correct</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-skipped" class="stat-val" style="color: var(--warning);">0</div>
+            <div class="stat-label">Skipped</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-accuracy" class="stat-val">0%</div>
+            <div class="stat-label">Accuracy</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-time" class="stat-val">0s</div>
+            <div class="stat-label">Total Time</div>
+          </div>
+        </div>
+
+        <!-- Results CTA Action Buttons -->
+        <button id="restart-btn" class="action-btn">
+          <span>Try Again</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+          </svg>
+        </button>
+
+        <div style="display: flex; gap: 0.75rem; margin-top: 0.75rem;">
+          <button id="view-review-btn" class="secondary-action-btn" style="flex: 1; justify-content: center; padding: 0.8rem;">
+            <span>Review Answers</span>
+          </button>
+          <button id="menu-btn" class="secondary-action-btn" style="flex: 1; justify-content: center; padding: 0.8rem;">
+            <span>Main Menu</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. REVIEW SCREEN -->
+    <section id="review-screen" class="screen">
+      <div class="glass-panel glow-primary" style="height: 100%; display: flex; flex-direction: column; max-height: 90vh;">
+        
+        <div class="review-header">
+          <button id="back-to-results-btn" class="secondary-action-btn" style="padding: 0.4rem 0.8rem; border-radius: 8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Back</span>
+          </button>
+          <span style="font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; color: var(--primary);">Review Mode</span>
+        </div>
+
+        <div id="review-list-container" class="review-list">
+          <!-- Dynamic JS elements inserted here -->
+        </div>
+
+        <button id="review-done-btn" class="action-btn" style="margin-top: auto;">
+          <span>Back to Menu</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Quit Confirmation Native Dialog Modal -->
+  <dialog id="quit-modal" class="custom-modal">
+    <h2 class="modal-title">Quit Challenge?</h2>
+    <p class="modal-desc">Your current quiz progress will be lost. Are you sure you want to exit?</p>
+    <div class="modal-buttons">
+      <button id="confirm-quit-btn" class="modal-btn confirm">Quit</button>
+      <button id="cancel-quit-btn" class="modal-btn cancel">Cancel</button>
+    </div>
+  </dialog>
+
+  <!-- Load Data and Scripts -->
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

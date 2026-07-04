@@ -1,0 +1,11 @@
+{
+  "name": "agent-heist-the-lost-prompt",
+  "version": "1.0.0",
+  "description": "2D Cyberpunk HTML5 game - Agent Heist: The Lost Prompt",
+  "main": "app.js",
+  "scripts": {
+    "dev": "npx -y http-server -p 3000"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Heist: The Lost Prompt</title>
+    <meta name="description" content="A complete retro 2D top-down cyberpunk adventure game. Guide Nova to retrieve the stolen Master Prompt fragments.">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- Main game terminal viewport with scanline effects -->
+    <div class="crt-effect">
+        
+        <!-- HUD (Top Bar) -->
+        <div id="game-hud" class="hud-bar">
+            <div class="hud-item">
+                <span class="hud-label">Sector</span>
+                <span id="hud-level" class="hud-value">-</span>
+            </div>
+            <div class="hud-item" style="width: 150px;">
+                <span class="hud-label">System Health</span>
+                <div class="health-container">
+                    <div id="hud-health-bar" class="health-bar"></div>
+                </div>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">Coins</span>
+                <span id="hud-coins" class="hud-value">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">Keys</span>
+                <div id="hud-keys" class="inventory-icons">
+                    <!-- Dynamic keys indicators -->
+                </div>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">Fragments</span>
+                <div id="hud-fragments" class="inventory-icons">
+                    <!-- Dynamic fragment icons -->
+                </div>
+            </div>
+        </div>
+
+        <!-- CANVAS GAME BOARD -->
+        <canvas id="game-canvas" width="960" height="528"></canvas>
+
+        <!-- SCREEN: START MENU -->
+        <div id="screen-start" class="screen">
+            <div class="glass-panel">
+                <h1>AGENT HEIST<br><span style="color: var(--neon-pink); font-size: 16px;">THE LOST PROMPT</span></h1>
+                <p>Nova, a rogue Shadow AI has stolen the Master Prompt and split it into five encrypted fragments. Restore system integrity before core collapse.</p>
+                <div style="display: flex; flex-direction: column; align-items: center;">
+                    <button id="btn-new-game" class="btn">New Mission</button>
+                    <button id="btn-continue" class="btn btn-pink" disabled>Continue Mission</button>
+                    <button id="btn-open-settings" class="btn btn-yellow">Settings</button>
+                </div>
+                <div style="font-size: 10px; color: #556677; margin-top: 20px; line-height: 1.5;">
+                    Move: WASD / Arrow Keys | Interact: E | Get Hint: H or Click Scout
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: SETTINGS -->
+        <div id="screen-settings" class="screen hidden">
+            <div class="glass-panel" style="max-width: 400px;">
+                <h2>System Configurations</h2>
+                <div class="setting-row">
+                    <span>Synthesizer Audio</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-sound" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-row">
+                    <span>Chiptune Music</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-music" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <button id="btn-reset-save" class="btn btn-pink" style="font-size: 11px; padding: 6px 15px;">Clear Memory Save</button>
+                <br>
+                <button id="btn-close-settings" class="btn" style="margin-top: 15px;">Back</button>
+            </div>
+        </div>
+
+        <!-- SCREEN: PAUSE -->
+        <div id="screen-pause" class="screen hidden">
+            <div class="glass-panel" style="max-width: 350px;">
+                <h2>Integrity Paused</h2>
+                <p>System state is currently frozen.</p>
+                <button id="btn-resume" class="btn">Resume</button>
+                <button id="btn-pause-settings" class="btn btn-yellow">Settings</button>
+                <button id="btn-quit" class="btn btn-pink">Quit Mission</button>
+            </div>
+        </div>
+
+        <!-- SCREEN: GAME OVER -->
+        <div id="screen-gameover" class="screen hidden">
+            <div class="glass-panel" style="max-width: 420px; border-color: var(--neon-pink);">
+                <h1 style="color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink);">CORE CRITICAL</h1>
+                <p>Nova's energy levels have depleted. Integrity reconstruction failed.</p>
+                <button id="btn-restart-level" class="btn btn-pink">Re-attempt Sector</button>
+                <button id="btn-gameover-quit" class="btn">Return to Base</button>
+            </div>
+        </div>
+
+        <!-- SCREEN: VICTORY / OUTRO -->
+        <div id="screen-victory" class="screen hidden">
+            <div class="glass-panel" style="max-width: 550px; border-color: var(--neon-yellow);">
+                <h1 style="color: var(--neon-yellow); text-shadow: 0 0 10px var(--neon-yellow);">INTEGRITY RESTORED</h1>
+                <p id="victory-stats">You successfully captured all 5 prompt fragments and neutralized the Shadow AI core!</p>
+                <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid rgba(255,255,0,0.1); font-size: 12px; line-height: 1.6; text-align: left;">
+                    <span style="color: var(--neon-yellow); font-weight: bold;">[Master Prompt Recovered]:</span><br>
+                    <span id="recovered-prompt-text" style="font-family: monospace; color: #ffffdd;">
+                        "Act as a safe, highly aligned AI assistant. Guardian modules are active. The core directives are preserved."
+                    </span>
+                </div>
+                <button id="btn-victory-continue" class="btn btn-yellow">Play Again</button>
+            </div>
+        </div>
+
+        <!-- DIALOGUE BOX (Librarian interactions) -->
+        <div id="dialogue-panel" class="dialogue-overlay hidden">
+            <div class="dialogue-header">
+                <span id="dialogue-title" class="dialogue-name">LIBRARIAN</span>
+                <span id="dialogue-close-btn" class="dialogue-close">[Close Esc]</span>
+            </div>
+            <div id="dialogue-text" class="dialogue-body">
+                Welcome Agent Nova. Ask me any details regarding the prompt fragments or the mainframe lore.
+            </div>
+            <div class="dialogue-input-container">
+                <input type="text" id="dialogue-input" class="dialogue-input" placeholder="Type your query to the Librarian..." autocomplete="off">
+                <button id="dialogue-send-btn" class="dialogue-send">ASK</button>
+            </div>
+        </div>
+
+        <!-- SCOUT HINT TOAST -->
+        <div id="scout-toast" class="scout-hint-toast">
+            <div class="scout-hint-title">Scout Agent Link</div>
+            <div id="scout-toast-text" class="scout-hint-text">
+                Analyzing grid... Key detected nearby.
+            </div>
+        </div>
+
+        <!-- IN-GAME HUD BUTTONS (Bottom-Right) -->
+        <div class="quick-btn-container">
+            <button id="btn-hud-pause" class="quick-btn" title="Pause Game (Esc)">II</button>
+            <button id="btn-hud-hint" class="quick-btn quick-btn-yellow" title="Ask Scout for Hint (H)">?</button>
+        </div>
+
+    </div>
+
+    <!-- Load main script as module -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
